@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fusos Horários — América Latina</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  [data-theme="light"] {
+    --bg: #F0EEE9;
+    --text-primary: #1A1A1A;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --accent: #1A6B4A;
+    --border: rgba(0,0,0,0.08);
+    --toggle-bar: #E4E2DC;
+    --toggle-bg: #fff;
+    --toggle-text: #333;
+    --toggle-border: rgba(0,0,0,0.2);
+
+    --arg-header: #74ACDF; --arg-header-text: #fff;
+    --arg-row1: #EBF4FB;   --arg-row2: #DAE9F5;
+    --arg-win: #C4DDED;    --arg-accent: #1A4A70;
+
+    --chl-header: #D52B1E; --chl-header-text: #fff;
+    --chl-row1: #FDF0EF;   --chl-row2: #FAE0DE;
+    --chl-win: #F5C8C5;    --chl-accent: #8B1A13;
+
+    --col-header: #FCD116; --col-header-text: #1A1A1A;
+    --col-row1: #FFFBE6;   --col-row2: #FFF5CC;
+    --col-win: #FDEEA0;    --col-accent: #6B5000;
+
+    --mex-header: #006847; --mex-header-text: #fff;
+    --mex-row1: #E8F5EF;   --mex-row2: #D4EDE0;
+    --mex-win: #B6DFC8;    --mex-accent: #00422C;
+
+    --ok-bg: #00A651;  --ok-text: #fff;
+    --warn-bg: #FF8C00; --warn-text: #fff;
+    --off-bg: #CC0000;  --off-text: #fff;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0F1117;
+    --text-primary: #F0EEE9;
+    --text-secondary: #A8A8B3;
+    --text-muted: #666680;
+    --accent: #3DD68C;
+    --border: rgba(255,255,255,0.10);
+    --toggle-bar: #13151F;
+    --toggle-bg: #2A2D3A;
+    --toggle-text: #C8C8D8;
+    --toggle-border: rgba(255,255,255,0.2);
+
+    --arg-header: #2E6DA4; --arg-header-text: #E8F4FF;
+    --arg-row1: #1A2535;   --arg-row2: #1F2D40;
+    --arg-win: #162030;    --arg-accent: #7EC8F0;
+
+    --chl-header: #B02318; --chl-header-text: #FFE8E6;
+    --chl-row1: #2A1A1A;   --chl-row2: #321F1E;
+    --chl-win: #221515;    --chl-accent: #FF8A80;
+
+    --col-header: #C9A000; --col-header-text: #FFF8DC;
+    --col-row1: #252010;   --col-row2: #2D2612;
+    --col-win: #1E1A0A;    --col-accent: #FFD54F;
+
+    --mex-header: #00593C; --mex-header-text: #DFFFEF;
+    --mex-row1: #0F2018;   --mex-row2: #132618;
+    --mex-win: #0A1A10;    --mex-accent: #4DD898;
+
+    --ok-bg: #00C060;  --ok-text: #001A0A;
+    --warn-bg: #FF9F20; --warn-text: #1A0A00;
+    --off-bg: #E03030;  --off-text: #1A0000;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  /* ── LinkedIn banner ── */
+  .linkedin-banner {
+    background: #0A66C2;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .linkedin-banner .lbl  { color: rgba(255,255,255,0.8); font-size: 13px; }
+  .linkedin-banner .name { color: #fff; font-weight: 700; font-size: 14px; }
+  .linkedin-banner .li-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.35);
+    color: #fff; font-size: 12px; font-weight: 600; text-decoration: none;
+    padding: 5px 14px; border-radius: 99px;
+  }
+  .linkedin-banner .li-btn:hover { background: rgba(255,255,255,0.28); }
+
+  /* ── Theme bar ── */
+  .theme-bar {
+    background: var(--toggle-bar);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    transition: background 0.25s;
+  }
+  .theme-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--toggle-bg); border: 1px solid var(--toggle-border);
+    color: var(--toggle-text); font-size: 12px; font-weight: 600;
+    padding: 5px 14px; border-radius: 99px; cursor: pointer;
+  }
+  .theme-btn:hover { opacity: 0.85; }
+
+  /* ── Page ── */
+  .page { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+
+  /* ── Top bar ── */
+  .top-bar {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .top-bar h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+  .top-bar p  { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+  .brazil-clock {
+    background: var(--accent); color: #fff;
+    border-radius: 8px; padding: 10px 18px; text-align: right; min-width: 165px;
+    transition: background 0.25s;
+  }
+  [data-theme="dark"] .brazil-clock { color: #001A0A; }
+  .brazil-clock .lbl  { font-size: 10px; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.6px; }
+  .brazil-clock .time { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 2px; }
+  .brazil-clock .date { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+  /* ── Grid ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+
+  /* ── Card ── */
+  .card { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+  [data-theme="dark"] .card { box-shadow: 0 2px 12px rgba(0,0,0,0.4); }
+
+  /* ── Card header ── */
+  .card-hd {
+    padding: 14px 16px 12px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.10);
+  }
+  .flag { font-size: 26px; line-height: 1; }
+  .cname { font-size: 16px; font-weight: 700; }
+  .multi-note { font-size: 11px; margin-top: 2px; opacity: 0.75; display: flex; align-items: center; gap: 3px; }
+
+  /* country colours */
+  .card-argentina .card-hd { background: var(--arg-header); }
+  .card-argentina .cname   { color: var(--arg-header-text); }
+  .card-argentina .multi-note { color: var(--arg-header-text); }
+  .card-argentina .tz-row  { background: var(--arg-row1); }
+  .card-argentina .tz-row:nth-child(even) { background: var(--arg-row2); }
+  .card-argentina .best-win { background: var(--arg-win); }
+  .card-argentina .local-time { color: var(--arg-accent); }
+  .card-argentina .tz-region  { color: var(--arg-accent); }
+  .card-argentina .prefix-code { color: var(--arg-accent); }
+  .card-argentina .win-time    { color: var(--arg-accent); }
+
+  .card-chile .card-hd  { background: var(--chl-header); }
+  .card-chile .cname    { color: var(--chl-header-text); }
+  .card-chile .multi-note { color: var(--chl-header-text); }
+  .card-chile .tz-row   { background: var(--chl-row1); }
+  .card-chile .tz-row:nth-child(even) { background: var(--chl-row2); }
+  .card-chile .best-win { background: var(--chl-win); }
+  .card-chile .local-time { color: var(--chl-accent); }
+  .card-chile .tz-region  { color: var(--chl-accent); }
+  .card-chile .prefix-code { color: var(--chl-accent); }
+  .card-chile .win-time    { color: var(--chl-accent); }
+
+  .card-colombia .card-hd { background: var(--col-header); }
+  .card-colombia .cname   { color: var(--col-header-text); }
+  .card-colombia .multi-note { color: var(--col-header-text); opacity: 0.65; }
+  .card-colombia .tz-row  { background: var(--col-row1); }
+  .card-colombia .tz-row:nth-child(even) { background: var(--col-row2); }
+  .card-colombia .best-win { background: var(--col-win); }
+  .card-colombia .local-time { color: var(--col-accent); }
+  .card-colombia .tz-region  { color: var(--col-accent); }
+  .card-colombia .prefix-code { color: var(--col-accent); }
+  .card-colombia .win-time    { color: var(--col-accent); }
+
+  .card-mexico .card-hd { background: var(--mex-header); }
+  .card-mexico .cname   { color: var(--mex-header-text); }
+  .card-mexico .multi-note { color: var(--mex-header-text); }
+  .card-mexico .tz-row  { background: var(--mex-row1); }
+  .card-mexico .tz-row:nth-child(even) { background: var(--mex-row2); }
+  .card-mexico .best-win { background: var(--mex-win); }
+  .card-mexico .local-time { color: var(--mex-accent); }
+  .card-mexico .tz-region  { color: var(--mex-accent); }
+  .card-mexico .prefix-code { color: var(--mex-accent); }
+  .card-mexico .win-time    { color: var(--mex-accent); }
+
+  /* ── Timezone row ── */
+  .tz-row {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+    transition: background 0.25s;
+  }
+  [data-theme="dark"] .tz-row { border-bottom-color: rgba(255,255,255,0.06); }
+  .tz-row:last-of-type { border-bottom: none; }
+
+  /* top section: info */
+  .tz-info { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
+
+  .tz-tag {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 3px; margin-bottom: 2px;
+  }
+  .tz-region  { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .tz-note    { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+  .tz-prefixes { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .prefix-item { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+  .prefix-code { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* bottom section: time + badge side by side */
+  .tz-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .time-block {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .local-time {
+    font-size: 48px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .tz-diff { font-size: 11px; color: var(--text-muted); }
+
+  /* status badge */
+  /* badge rules merged above */
+  .badge-ok   { background: var(--ok-bg);   color: var(--ok-text); }
+  .badge-warn { background: var(--warn-bg);  color: var(--warn-text); }
+  .badge-off  { background: var(--off-bg);   color: var(--off-text); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-ok   { background: var(--ok-bg); }
+  .dot-warn { background: var(--warn-bg); }
+  .dot-off  { background: var(--off-bg); }
+
+  /* ── Best window ── */
+  .best-win {
+    padding: 8px 16px;
+    border-top: 1px solid rgba(0,0,0,0.07);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    transition: background 0.25s;
+  }
+  [data-theme="dark"] .best-win { border-top-color: rgba(255,255,255,0.06); }
+  .win-label { font-size: 11px; color: var(--text-secondary); }
+  .win-time  { font-size: 12px; font-weight: 700; }
+
+  /* ── Legend ── */
+  .legend { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; padding: 7px 18px; border-radius: 99px;
+  }
+  .legend-item.ok   { background: var(--ok-bg);   color: var(--ok-text); }
+  .legend-item.warn { background: var(--warn-bg);  color: var(--warn-text); }
+  .legend-item.off  { background: var(--off-bg);   color: var(--off-text); }
+
+  /* ── Footer ── */
+  .footer { margin-top: 20px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .top-bar { flex-direction: column; }
+    .brazil-clock { text-align: left; width: 100%; }
+    .linkedin-banner { flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 12px 16px; }
+    .theme-bar { justify-content: center; }
+    .local-time { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="linkedin-banner">
+  <span class="lbl">Criado por</span>
+  <span class="name">Ricardo Alves Kindermann Junior</span>
+  <a href="https://www.linkedin.com/in/ricardo-alves-kindermann-junior-a1b65925" target="_blank" rel="noopener noreferrer" class="li-btn">
+    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    Ver perfil no LinkedIn
+  </a>
+</div>
+
+<div class="theme-bar">
+  <button class="theme-btn" onclick="toggleTheme()">
+    <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span id="theme-label">Tema escuro</span>
+  </button>
+</div>
+
+<div class="page">
+  <div class="top-bar">
+    <div>
+      <h1>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Fusos Horários — América Latina
+      </h1>
+      <p>Referência de horário comercial e prefixos telefônicos para ligações internacionais</p>
+    </div>
+    <div class="brazil-clock">
+      <div class="lbl">
+        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Brasil — São Paulo
+      </div>
+      <div class="time" id="brt-time">--:--</div>
+      <div class="date" id="brt-date">--</div>
+    </div>
+  </div>
+
+  <div class="grid" id="country-grid"></div>
+
+  <div class="legend">
+    <div class="legend-item ok"><span class="dot dot-ok"></span>Horário comercial</div>
+    <div class="legend-item warn"><span class="dot dot-warn"></span>Atenção — verifique disponibilidade</div>
+    <div class="legend-item off"><span class="dot dot-off"></span>Fora do expediente</div>
+  </div>
+
+  <div class="footer" id="footer-time">
+    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    <span>Atualizado automaticamente a cada minuto</span>
+  </div>
+</div>
+
+<script>
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  const icon = document.getElementById('theme-icon');
+  document.getElementById('theme-label').textContent = isDark ? 'Tema escuro' : 'Tema claro';
+  icon.innerHTML = isDark
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+
+const countries = [
+  { id:'argentina', name:'Argentina', flag:'🇦🇷', zones:[
+    { region:'Todo o país', tzName:'America/Argentina/Buenos_Aires', utcOffset:-3, workHours:[9,18],
+      prefixes:[{a:'Buenos Aires',c:'+54 11'},{a:'Córdoba',c:'+54 351'},{a:'Rosario',c:'+54 341'},{a:'Mendoza',c:'+54 261'}] }
+  ]},
+  { id:'chile', name:'Chile', flag:'🇨🇱', zones:[
+    { region:'Chile continental', note:'Santiago, Valparaíso, Concepción e demais regiões continentais',
+      tzName:'America/Santiago', utcOffset:-4, workHours:[8,18],
+      prefixes:[{a:'Santiago',c:'+56 2'},{a:'Valparaíso',c:'+56 32'},{a:'Concepción',c:'+56 41'},{a:'Antofagasta',c:'+56 55'}] },
+    { region:'Ilha de Páscoa', note:'Única exceção ao fuso continental chileno',
+      tzName:'Pacific/Easter', utcOffset:-6, workHours:[8,18],
+      prefixes:[{a:'Ilha de Páscoa',c:'+56 32'}] }
+  ]},
+  { id:'colombia', name:'Colômbia', flag:'🇨🇴', zones:[
+    { region:'Todo o país', note:'Sem horário de verão — diferença constante o ano todo',
+      tzName:'America/Bogota', utcOffset:-5, workHours:[8,18],
+      prefixes:[{a:'Bogotá',c:'+57 1'},{a:'Medellín',c:'+57 4'},{a:'Cali',c:'+57 2'},{a:'Barranquilla',c:'+57 5'}] }
+  ]},
+  { id:'mexico', name:'México', flag:'🇲🇽', zones:[
+    { region:'Zona Centro / Leste', note:'CDMX, Guadalajara, Monterrey, Puebla, Veracruz, Yucatán',
+      tzName:'America/Mexico_City', utcOffset:-6, workHours:[9,18],
+      prefixes:[{a:'Cidade do México',c:'+52 55'},{a:'Guadalajara',c:'+52 33'},{a:'Monterrey',c:'+52 81'},{a:'Puebla',c:'+52 222'}] },
+    { region:'Zona Pacífico', note:'Sinaloa, Chihuahua, Durango, Nayarit',
+      tzName:'America/Mazatlan', utcOffset:-7, workHours:[9,18],
+      prefixes:[{a:'Hermosillo',c:'+52 662'},{a:'Culiacán',c:'+52 667'},{a:'Chihuahua',c:'+52 614'}] },
+    { region:'Zona Noroeste', note:'Baja California — Tijuana e Mexicali',
+      tzName:'America/Tijuana', utcOffset:-8, workHours:[9,18],
+      prefixes:[{a:'Tijuana',c:'+52 664'},{a:'Mexicali',c:'+52 686'}] }
+  ]}
+];
+
+function tzNow(tz) { return new Date(new Date().toLocaleString('en-US',{timeZone:tz})); }
+function fmtTime(d) { return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function fmtDate(d) { return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}); }
+function brtOff() {
+  const now=new Date();
+  return (new Date(now.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}))-new Date(now.toLocaleString('en-US',{timeZone:'UTC'})))/3600000;
+}
+function status(h,w) {
+  if(h>=w[0] && h<w[1]-1) return 'ok';
+  if(h===w[0]-1||(h>=w[1]-1&&h<w[1]+1)) return 'warn';
+  return 'off';
+}
+function bestWin(zone,brt) {
+  const d=zone.utcOffset-brt, s=Math.max(9,zone.workHours[0]-d), e=Math.min(18,zone.workHours[1]-d);
+  if(s>=e) return 'Sem janela comercial simultânea';
+  return `${String(s).padStart(2,'0')}:00 – ${String(e).padStart(2,'0')}:00 (horário de Brasília)`;
+}
+function phoneIcon() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;opacity:0.5;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.64 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.55 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.9a16 16 0 0 0 6 6l.9-.9a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.02z"/></svg>`;
+}
+
+function buildCard(country) {
+  const brt = brtOff();
+  const card = document.createElement('div');
+  card.className = `card card-${country.id}`;
+
+  const multiNote = country.zones.length > 1
+    ? `<div class="multi-note"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>${country.zones.length} fusos horários distintos</div>` : '';
+
+  card.innerHTML = `<div class="card-hd"><span class="flag">${country.flag}</span><div><div class="cname">${country.name}</div>${multiNote}</div></div>`;
+
+  country.zones.forEach((zone, idx) => {
+    const t = tzNow(zone.tzName);
+    const h = t.getHours();
+    const st = status(h, zone.workHours);
+    const diff = zone.utcOffset - brt;
+    const diffLbl = diff===0 ? 'mesmo horário que SP' : diff>0 ? `+${diff}h vs São Paulo` : `${diff}h vs São Paulo`;
+    const bc = st==='ok' ? 'badge-ok' : st==='warn' ? 'badge-warn' : 'badge-off';
+    const dc = st==='ok' ? 'dot-ok'   : st==='warn' ? 'dot-warn'   : 'dot-off';
+    const bt = st==='ok' ? 'Horário comercial' : st==='warn' ? 'Atenção — verifique disponibilidade' : 'Fora do expediente';
+    const tagHTML = country.zones.length>1
+      ? `<div class="tz-tag"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Fuso ${idx+1}</div>` : '';
+    const noteHTML = zone.note ? `<div class="tz-note">${zone.note}</div>` : '';
+    const prefHTML = zone.prefixes.map(p=>`<div class="prefix-item">${phoneIcon()}<span>${p.a}:</span><span class="prefix-code">${p.c}</span></div>`).join('');
+
+    const row = document.createElement('div');
+    row.className = 'tz-row';
+    row.id = `row-${country.id}-${idx}`;
+    row.innerHTML = `
+      <div class="tz-foot">
+        <div class="time-block">
+          <span class="local-time" id="time-${country.id}-${idx}">${fmtTime(t)}</span>
+          <span class="tz-diff">${diffLbl}</span>
+        </div>
+        <span class="badge ${bc}" id="badge-${country.id}-${idx}"><span class="dot ${dc}"></span>${bt}</span>
+      </div>
+      <div class="tz-info">
+        ${tagHTML}
+        <div class="tz-region">${zone.region}</div>
+        ${noteHTML}
+        <div class="tz-prefixes">${prefHTML}</div>
+      </div>`;
+    card.appendChild(row);
+  });
+
+  const win = document.createElement('div');
+  win.className = 'best-win';
+  win.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>
+    <span class="win-label">Melhor janela para ligar:</span>
+    <span class="win-time" id="win-${country.id}">${bestWin(country.zones[0],brt)}</span>`;
+  card.appendChild(win);
+  return card;
+}
+
+function updateAll() {
+  const brt = brtOff();
+  const now = tzNow('America/Sao_Paulo');
+  document.getElementById('brt-time').textContent = fmtTime(now);
+  document.getElementById('brt-date').textContent = fmtDate(now);
+  document.getElementById('footer-time').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Atualizado às ${fmtTime(new Date())} · horários em tempo real</span>`;
+  countries.forEach(country => {
+    country.zones.forEach((zone,idx) => {
+      const el=document.getElementById(`time-${country.id}-${idx}`);
+      const bg=document.getElementById(`badge-${country.id}-${idx}`);
+      if(!el||!bg) return;
+      const t=tzNow(zone.tzName);
+      el.textContent=fmtTime(t);
+      const st=status(t.getHours(),zone.workHours);
+      const bc=st==='ok'?'badge-ok':st==='warn'?'badge-warn':'badge-off';
+      const dc=st==='ok'?'dot-ok':st==='warn'?'dot-warn':'dot-off';
+      const bt=st==='ok'?'Horário comercial':st==='warn'?'Atenção — verifique disponibilidade':'Fora do expediente';
+      bg.className=`badge ${bc}`;
+      bg.innerHTML=`<span class="dot ${dc}"></span>${bt}`;
+    });
+    const w=document.getElementById(`win-${country.id}`);
+    if(w) w.textContent=bestWin(country.zones[0],brt);
+  });
+}
+
+const grid = document.getElementById('country-grid');
+countries.forEach(c => grid.appendChild(buildCard(c)));
+updateAll();
+setInterval(updateAll, 60000);
+</script>
+</body>
+</html>
